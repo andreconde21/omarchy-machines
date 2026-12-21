@@ -103,8 +103,8 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Style.space(360))
-    contentHeight: popup.fittedContentHeight(column.implicitHeight, Style.space(720))
+    contentWidth: popup.fittedContentWidth(Style.space(560))
+    contentHeight: popup.fittedContentHeight(column.implicitHeight, Style.space(1200))
 
     Flickable {
       anchors.fill: parent
@@ -115,7 +115,7 @@ BarWidget {
       Column {
         id: column
         width: parent.width
-        spacing: Style.space(12)
+        spacing: Style.space(10)
 
         Item {
           width: parent.width
@@ -184,33 +184,46 @@ BarWidget {
               }
             }
 
-            MeterRow {
+            Grid {
+              id: meters
               visible: card.m.ok
-              label: strings.t("cpu")
-              fraction: (card.m.cpu || 0) / 100
-              barColor: root.levelColor(root.level(fraction))
-              detail: Commons.I18n.formatNumber(card.m.cpu || 0, 0) + "% · " + (card.m.cpus || 0) + "c"
-            }
-            MeterRow {
-              visible: card.m.ok
-              label: strings.t("mem")
-              fraction: card.m.ok ? root.pct(card.m.mem.used, card.m.mem.total) : 0
-              barColor: root.levelColor(root.level(fraction))
-              detail: card.m.ok ? root.gib(card.m.mem.used) + " / " + root.gib(card.m.mem.total) + " G" : ""
-            }
-            MeterRow {
-              visible: card.m.ok && card.m.swap.total > 0
-              label: strings.t("swap")
-              fraction: card.m.ok ? root.pct(card.m.swap.used, card.m.swap.total) : 0
-              barColor: root.levelColor(root.level(fraction))
-              detail: card.m.ok ? root.gib(card.m.swap.used) + " / " + root.gib(card.m.swap.total) + " G" : ""
-            }
-            MeterRow {
-              visible: card.m.ok && card.disk !== null
-              label: strings.t("disk")
-              fraction: card.disk ? root.pct(card.disk.used, card.disk.total) : 0
-              barColor: root.levelColor(root.level(fraction))
-              detail: card.disk ? root.gib(card.disk.used) + " / " + root.gib(card.disk.total) + " G" : ""
+              width: parent.width
+              columns: 2
+              columnSpacing: Style.space(16)
+              rowSpacing: Style.space(4)
+
+              MeterRow {
+                width: (meters.width - meters.columnSpacing) / 2
+                visible: card.m.ok
+                label: strings.t("cpu")
+                fraction: (card.m.cpu || 0) / 100
+                barColor: root.levelColor(root.level(fraction))
+                detail: Commons.I18n.formatNumber(card.m.cpu || 0, 0) + "% · " + (card.m.cpus || 0) + "c"
+              }
+              MeterRow {
+                width: (meters.width - meters.columnSpacing) / 2
+                visible: card.m.ok
+                label: strings.t("mem")
+                fraction: card.m.ok ? root.pct(card.m.mem.used, card.m.mem.total) : 0
+                barColor: root.levelColor(root.level(fraction))
+                detail: card.m.ok ? root.gib(card.m.mem.used) + " / " + root.gib(card.m.mem.total) + " G" : ""
+              }
+              MeterRow {
+                width: (meters.width - meters.columnSpacing) / 2
+                visible: card.m.ok && card.m.swap.total > 0
+                label: strings.t("swap")
+                fraction: card.m.ok ? root.pct(card.m.swap.used, card.m.swap.total) : 0
+                barColor: root.levelColor(root.level(fraction))
+                detail: card.m.ok ? root.gib(card.m.swap.used) + " / " + root.gib(card.m.swap.total) + " G" : ""
+              }
+              MeterRow {
+                width: (meters.width - meters.columnSpacing) / 2
+                visible: card.m.ok && card.disk !== null
+                label: strings.t("disk")
+                fraction: card.disk ? root.pct(card.disk.used, card.disk.total) : 0
+                barColor: root.levelColor(root.level(fraction))
+                detail: card.disk ? root.gib(card.disk.used) + " / " + root.gib(card.disk.total) + " G" : ""
+              }
             }
           }
         }

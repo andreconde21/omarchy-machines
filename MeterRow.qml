@@ -14,7 +14,7 @@ Item {
 
   Text {
     id: labelText
-    width: Style.space(38)
+    width: Style.space(34)
     anchors.verticalCenter: parent.verticalCenter
     textFormat: Text.PlainText
     text: meter.label
@@ -44,7 +44,7 @@ Item {
     id: detailText
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
-    width: Style.space(96)
+    width: Style.space(84)
     horizontalAlignment: Text.AlignRight
     textFormat: Text.PlainText
     text: meter.detail
