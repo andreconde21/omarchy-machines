@@ -1,0 +1,15 @@
+{
+  "title": "Máquinas",
+  "tooltip.ok": "Todas as máquinas estão bem",
+  "tooltip.alerts": { "one": "%1 máquina precisa de atenção", "other": "%1 máquinas precisam de atenção" },
+  "cpu": "CPU",
+  "mem": "RAM",
+  "swap": "Swap",
+  "disk": "Disco",
+  "load": "carga %1",
+  "up": "ligada há %1",
+  "unreachable": "inacessível",
+  "loading": "A carregar…",
+  "hint": "Clique: detalhes · Botão direito: atualizar",
+  "updated": "atualizado %1"
+}

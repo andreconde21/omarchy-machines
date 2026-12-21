@@ -1,0 +1,15 @@
+{
+  "title": "Machines",
+  "tooltip.ok": "All machines healthy",
+  "tooltip.alerts": { "one": "%1 machine needs attention", "other": "%1 machines need attention" },
+  "cpu": "CPU",
+  "mem": "RAM",
+  "swap": "Swap",
+  "disk": "Disk",
+  "load": "load %1",
+  "up": "up %1",
+  "unreachable": "unreachable",
+  "loading": "Loading…",
+  "hint": "Click: details · Right click: refresh",
+  "updated": "updated %1"
+}

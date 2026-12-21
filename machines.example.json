@@ -1,0 +1,6 @@
+{
+  "machines": [
+    { "name": "web-1", "url": "http://100.64.0.10:9100/metrics" },
+    { "name": "db-1",  "url": "http://100.64.0.11:9100/metrics" }
+  ]
+}

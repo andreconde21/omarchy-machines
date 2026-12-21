@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "andreconde.machines",
+  "name": "Machines",
+  "version": "1.0.0",
+  "author": "andreconde",
+  "description": "CPU, memory, swap and disk of every machine on the tailnet",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Machines",
+    "description": "Resources of all machines",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "interval": 60 },
+    "schema": [{ "key": "interval", "type": "number", "label": "Background refresh (seconds)" }]
+  }
+}

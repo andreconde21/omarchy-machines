@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Print this machine's resource snapshot as one line of JSON. Read-only, no deps
+# beyond coreutils/awk. Shape:
+# {"host","uptime","load":[1,5,15],"cpus","cpu","mem":{"total","used"},
+#  "swap":{"total","used"},"disks":[{"mount","total","used"}],"ts"}
+# Sizes are bytes; cpu is % busy over a 0.5 s sample.
+set -u
+read -r _ u1 n1 s1 i1 w1 q1 sq1 st1 _ < /proc/stat
+sleep 0.5
+read -r _ u2 n2 s2 i2 w2 q2 sq2 st2 _ < /proc/stat
+busy=$(( (u2+n2+s2+q2+sq2+st2) - (u1+n1+s1+q1+sq1+st1) ))
+idle=$(( (i2+w2) - (i1+w1) ))
+cpu=$(awk -v b="$busy" -v i="$idle" 'BEGIN{t=b+i; printf "%.1f", (t>0 ? 100*b/t : 0)}')
+mem=$(awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}/^SwapTotal:/{st=$2}/^SwapFree:/{sf=$2}
+  END{printf "\"mem\":{\"total\":%d,\"used\":%d},\"swap\":{\"total\":%d,\"used\":%d}", t*1024,(t-a)*1024,st*1024,(st-sf)*1024}' /proc/meminfo)
+read -r l1 l5 l15 _ < /proc/loadavg
+up=$(awk '{printf "%d",$1}' /proc/uptime)
+disks=$(df -l -B1 -x fuse.rclone -x tmpfs -x devtmpfs -x overlay -x squashfs -x efivarfs -x vfat --output=target,size,used 2>/dev/null \
+  | awk 'NR>1 && $1 !~ /^\/(boot|snap|var\/lib\/docker|run)/ && !seen[$2 FS $3]++ {
+      gsub(/"/,"",$1); printf "%s{\"mount\":\"%s\",\"total\":%s,\"used\":%s}", (n++?",":""), $1,$2,$3 }')
+printf '{"host":"%s","uptime":%s,"load":[%s,%s,%s],"cpus":%s,"cpu":%s,%s,"disks":[%s],"ts":%s}\n' \
+  "$(hostname -s | tr -dc 'A-Za-z0-9._-')" "$up" "$l1" "$l5" "$l15" "$(nproc)" "$cpu" "$mem" "$disks" "$(date +%s)"
