@@ -33,6 +33,14 @@ List them in `~/.config/omarchy/machines.json` (see `machines.example.json`):
 
 The laptop itself is always shown, read straight from `/proc`; it needs no exporter.
 
+Add `"optional": true` to hide a machine while it is unreachable instead of showing it as down, for example a second PC that is often off. An entry named like this machine's hostname (`hostname -s`) is skipped, so the same `machines.json` can be shared between your PCs, each listing all of them:
+
+```json
+{ "name": "desktop", "url": "http://100.64.0.20:9100/metrics", "optional": true }
+```
+
+On a PC, bind node_exporter to its tailnet IP the same way as on a server (Arch: `pacman -S prometheus-node-exporter`, set `NODE_EXPORTER_ARGS` in `/etc/conf.d/prometheus-node-exporter`).
+
 ## Server side
 
 Install node_exporter on each server and bind it to a private address only, such as its Tailscale/Headscale IP, never a public one. It has no authentication.
