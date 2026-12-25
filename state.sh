@@ -2,6 +2,9 @@
 # Collect every machine's snapshot into one JSON array for the widget.
 # Machines come from ~/.config/omarchy/machines.json:
 #   {"machines":[{"name":"web-1","url":"http://100.64.0.10:9100/metrics"}, ...]}
+# "optional": true hides a machine while it is unreachable (e.g. another PC that
+# is off). An entry whose name is this machine's hostname is skipped, since this
+# machine is already read locally, so one shared list works on every PC.
 # Remotes are prometheus node_exporter endpoints (tailnet-only); this laptop is
 # read locally. CPU % comes from counter deltas against the previous poll,
 # kept in $XDG_RUNTIME_DIR. Remote data is untrusted: size-capped, re-shaped
@@ -20,12 +23,14 @@ shape='def n: (tonumber? // 0); def s: (tostring | .[0:40]);
    disks:[(.disks // [])[0:6][] | {mount:(.mount|s), total:(.total|n), used:(.used|n)}]}'
 down() { jq -cn --arg name "$1" --arg e "$2" '{ok:false,name:$name,error:$e}'; }
 
-"$dir/local-stats" | jq -c --arg name "$(hostname -s)" "$shape" > "$tmp/000" 2>/dev/null \
-  || down "$(hostname -s)" "local read failed" > "$tmp/000"
+self="$(hostname -s)"
+"$dir/local-stats" | jq -c --arg name "$self" "$shape" > "$tmp/000" 2>/dev/null \
+  || down "$self" "local read failed" > "$tmp/000"
 
 i=0
 if [[ -r "$config" ]]; then
-  while IFS=$'\t' read -r name url; do
+  while IFS=$'\t' read -r name url optional; do
+    [[ "$name" == "$self" ]] && continue
     i=$((i+1)); f="$tmp/$(printf %03d $i)"; key="$cache/$(printf %s "$name" | tr -c 'A-Za-z0-9._-' _)"
     [[ "$url" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { down "$name" "bad url" > "$f"; continue; }
     (
@@ -39,10 +44,10 @@ if [[ -r "$config" ]]; then
         > "$tmp/r$i" 2>/dev/null && jq -e '.mem.total > 0' "$tmp/r$i" >/dev/null 2>&1 \
         && jq -c '{cpuBusy, cpuTotal}' "$tmp/r$i" > "$key" \
         && jq -c --arg name "$name" "$shape" "$tmp/r$i" > "$f" \
-        || down "$name" "unreachable" > "$f"
+        || { [[ "$optional" == true ]] && : > "$f" || down "$name" "unreachable" > "$f"; }
       rm -f "$tmp/r$i"
     ) &
-  done < <(jq -r '.machines[]? | [(.name // "?" | tostring | .[0:30]), (.url // "" | tostring)] | @tsv' "$config" 2>/dev/null)
+  done < <(jq -r '.machines[]? | [(.name // "?" | tostring | .[0:30]), (.url // "" | tostring), (.optional == true | tostring)] | @tsv' "$config" 2>/dev/null)
   wait
 fi
 cat "$tmp"/[0-9]* | jq -sc '.'
